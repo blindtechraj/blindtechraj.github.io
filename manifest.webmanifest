@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Blind Tech Raj",
+  "short_name": "Blind Tech Raj",
+  "description": "Technology, made usable by touch and sound. Blind Tech Raj: app demos, screen reader guides and simple tools.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My Tools", "short_name": "Tools", "url": "/tools/" },
+    { "name": "Share my location", "short_name": "Location", "url": "/tools/location/" }
+  ]
+}

@@ -34,6 +34,8 @@
   hr { border: 0; border-top: 1px solid currentColor; opacity: .2; margin: 2.5rem 0 0; }
   footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#101820">
 </head>
 <body>
 
@@ -108,5 +110,13 @@
   <p>This site is plain HTML. No adverts, no tracking, no scripts.</p>
 </footer>
 
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
 </body>
 </html>
