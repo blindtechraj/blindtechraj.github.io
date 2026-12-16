@@ -188,7 +188,7 @@
       }
       cleanerCount.textContent = cleaner.left + (cleaner.left === 1 ? " second left." : " seconds left.");
       if (cleaner.left === 10 || cleaner.left <= 5) {
-        say(cleanerStatus, cleaner.left + " seconds left.");
+        say(cleanerStatus, cleaner.left + (cleaner.left === 1 ? " second left." : " seconds left."));
       }
     }, 1000);
   }
