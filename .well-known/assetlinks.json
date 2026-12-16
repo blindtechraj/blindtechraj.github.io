@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.blindtechraj.twa",
+    "sha256_cert_fingerprints": ["68:35:1C:53:13:C9:FC:B3:55:BD:D2:83:AF:06:82:3F:DC:59:1E:49:6E:5F:2E:C1:08:8D:59:86:D5:05:E8:6A"]
+  }
+}]
