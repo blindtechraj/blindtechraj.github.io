@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share my location | Blind Tech Raj</title>
+<meta name="theme-color" content="#101820">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #101820; color: #ffffff;
+    font-size: 1.35rem; line-height: 1.6;
+    margin: 0; padding: 1.25rem 1rem 3rem;
+  }
+  h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.4rem; margin: 2rem 0 .5rem; }
+  p { max-width: 38rem; }
+  .status { font-size: 1.3rem; min-height: 3.4rem; margin: 1rem 0 0; }
+  .address { font-size: 1.3rem; margin: .5rem 0 0; }
+  .buttons { display: grid; gap: .75rem; grid-template-columns: 1fr; margin: 1.25rem 0; }
+  button, a.big {
+    font: inherit; font-size: 1.5rem; font-weight: 600;
+    padding: 1.5rem 1rem; border-radius: .75rem; border: 3px solid #ffffff;
+    background: #1d2b38; color: #ffffff; width: 100%;
+    text-align: center; text-decoration: none; display: block;
+    box-sizing: border-box;
+  }
+  button:focus-visible, button:hover, a.big:focus-visible, a.big:hover {
+    outline: 4px solid #ffd24d; outline-offset: 3px;
+  }
+  button.primary { background: #1d4a38; }
+  #result[hidden] { display: none; }
+  .coords { font-size: 1.25rem; font-weight: 700; margin: .5rem 0; word-break: break-word; }
+  .share-text {
+    background: #0b1218; border: 3px solid #2b3f52; border-radius: .75rem;
+    padding: .9rem; font-size: 1.2rem; word-break: break-word;
+  }
+  a { color: #ffd24d; text-underline-offset: .2em; }
+  .skip {
+    position: absolute; left: -9999px; top: 0;
+    background: Canvas; color: CanvasText;
+    padding: .75rem 1rem; z-index: 10;
+  }
+  .skip:focus { left: 1rem; top: 1rem; outline: 3px solid currentColor; }
+  footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <h1>Share my location</h1>
+  <p>One tap finds where you are and makes a message with a map link, so you can send it on WhatsApp or anywhere else.</p>
+</header>
+
+<main id="main">
+
+  <p>Nothing is looked up until you tap the button. Your location is not saved on this page.</p>
+
+  <button id="share-location" type="button" class="primary">Share my location</button>
+
+  <p class="status" id="status" role="status" aria-live="polite">Ready. Tap Share my location to begin.</p>
+  <p class="address" id="address-status" role="status" aria-live="polite"></p>
+
+  <section id="result" aria-labelledby="result-h" hidden>
+    <h2 id="result-h">Your location</h2>
+    <p class="coords" id="coords"></p>
+    <p class="share-text" id="share-text"></p>
+    <div class="buttons">
+      <button id="copy" type="button">Copy message</button>
+      <button id="share" type="button">Send with the share sheet</button>
+      <a class="big" id="map-link" href="#" target="_blank" rel="noopener">Open the map</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="../">Back to My Tools</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var FIX_TIMEOUT_MS = 20000;
+  var GEOCODE_TIMEOUT_MS = 8000;
+  var POOR_ACCURACY_M = 100;
+
+  var button = document.getElementById("share-location");
+  var statusEl = document.getElementById("status");
+  var addressEl = document.getElementById("address-status");
+  var resultEl = document.getElementById("result");
+  var coordsEl = document.getElementById("coords");
+  var shareTextEl = document.getElementById("share-text");
+  var mapLink = document.getElementById("map-link");
+  var copyButton = document.getElementById("copy");
+  var shareButton = document.getElementById("share");
+
+  var current = null;
+
+  function say(text) {
+    if (statusEl.textContent !== text) { statusEl.textContent = text; }
+  }
+
+  function sayAddress(text) {
+    if (addressEl.textContent !== text) { addressEl.textContent = text; }
+  }
+
+  function metres(n) {
+    return n + (n === 1 ? " metre" : " metres");
+  }
+
+  function showResult(lat, lon, accuracy) {
+    var mapUrl = "https://www.google.com/maps?q=" + lat + "," + lon;
+    var text = "My location: " + lat + ", " + lon + ". Accuracy about " + metres(accuracy) + ". Map: " + mapUrl;
+    current = { lat: lat, lon: lon, accuracy: accuracy, mapUrl: mapUrl, text: text };
+    coordsEl.textContent = "Latitude " + lat + ", longitude " + lon + ". Accuracy about " + metres(accuracy) + ".";
+    shareTextEl.textContent = text;
+    mapLink.href = mapUrl;
+    resultEl.hidden = false;
+  }
+
+  function handleFix(position) {
+    var lat = position.coords.latitude.toFixed(6);
+    var lon = position.coords.longitude.toFixed(6);
+    var accuracy = Math.round(position.coords.accuracy);
+    showResult(lat, lon, accuracy);
+    var message = "Location found. Accuracy " + metres(accuracy) + ". Latitude " + lat + ", longitude " + lon + ".";
+    if (accuracy > POOR_ACCURACY_M) {
+      message += " That is a rough fix. Step outside or near a window, then tap Share my location again for a better one.";
+    }
+    say(message);
+    sayAddress("Looking up the street address.");
+    lookupAddress(lat, lon);
+  }
+
+  function handleFailure(error) {
+    var code = error && error.code;
+    if (code === 1) {
+      say("Location is blocked for this site. Open Chrome settings, allow location for this page, then tap Share my location again.");
+    } else if (code === 2) {
+      say("The phone could not find your position. Go outdoors or near a window, then tap Share my location again.");
+    } else if (code === 3) {
+      say("Finding your position took too long. Go outdoors, then tap Share my location again.");
+    } else {
+      say("Something went wrong while finding your position. Tap Share my location to try again.");
+    }
+    sayAddress("");
+  }
+
+  function lookupAddress(lat, lon) {
+    if (!window.fetch || !window.AbortController) {
+      sayAddress("The street address is not available in this browser. The map link still works.");
+      return;
+    }
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, GEOCODE_TIMEOUT_MS);
+    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=" + lat + "&lon=" + lon;
+    fetch(url, { signal: controller.signal, headers: { "Accept": "application/json" } })
+      .then(function (response) {
+        if (!response.ok) { throw new Error("bad response"); }
+        return response.json();
+      })
+      .then(function (data) {
+        clearTimeout(timer);
+        var address = data && data.address ? data.address : null;
+        var parts = [];
+        if (address) {
+          var road = address.road || address.pedestrian || address.footway || address.neighbourhood;
+          var area = address.suburb || address.village || address.town || address.city || address.county;
+          var state = address.state || address.state_district;
+          var postcode = address.postcode;
+          if (road) { parts.push(road); }
+          if (area && area !== road) { parts.push(area); }
+          if (state && state !== area) { parts.push(state); }
+          if (postcode) { parts.push(postcode); }
+        }
+        if (parts.length) {
+          sayAddress("Street address: " + parts.join(", ") + ".");
+        } else if (data && data.display_name) {
+          sayAddress("Near " + data.display_name + ".");
+        } else {
+          sayAddress("No street address was found. The map link still works.");
+        }
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        sayAddress("The street address could not be loaded right now. The map link still works.");
+      });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "readonly");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(area);
+        if (ok) { resolve(); } else { reject(new Error("copy failed")); }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  button.addEventListener("click", function () {
+    if (!window.isSecureContext) {
+      say("Location only works on a secure page. Open this page with https, then try again.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      say("This browser cannot get your location. Try Chrome on your phone.");
+      return;
+    }
+    if (navigator.onLine === false) {
+      say("You are offline right now. Your phone can still find your position, but the map link will not open until you are back online.");
+    } else {
+      say("Getting a fresh location fix. This can take up to 20 seconds. Please wait.");
+    }
+    sayAddress("");
+    navigator.geolocation.getCurrentPosition(handleFix, handleFailure, {
+      enableHighAccuracy: true,
+      timeout: FIX_TIMEOUT_MS,
+      maximumAge: 0
+    });
+  });
+
+  copyButton.addEventListener("click", function () {
+    if (!current) {
+      say("There is no location yet. Tap Share my location first.");
+      return;
+    }
+    copyText(current.text).then(function () {
+      say("Copied. The message with the map link is on your clipboard, ready to paste in WhatsApp.");
+    }).catch(function () {
+      say("Copying did not work in this browser. The message is shown above; select it and copy it with your screen reader.");
+    });
+  });
+
+  shareButton.addEventListener("click", function () {
+    if (!current) {
+      say("There is no location yet. Tap Share my location first.");
+      return;
+    }
+    if (!navigator.share) {
+      say("This browser cannot open the share sheet. Use Copy message, then paste it in WhatsApp.");
+      return;
+    }
+    navigator.share({
+      title: "My location",
+      text: current.text
+    }).then(function () {
+      say("Shared. The message with your map link went out.");
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") {
+        say("Sharing cancelled. Nothing was sent.");
+      } else {
+        say("The share sheet could not send the message. Use Copy message instead.");
+      }
+    });
+  });
+
+  window.addEventListener("pagehide", function () {
+    current = null;
+  });
+}());
+</script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
+</body>
+</html>
