@@ -1,0 +1,9 @@
+{
+  "name": "Blind Tech Raj Player",
+  "short_name": "BTR Player",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "description": "A simple music player for blind users: three large controls, every state spoken."
+}
