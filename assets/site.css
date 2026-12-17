@@ -195,6 +195,11 @@ button.big:disabled {
   font-weight: 600;
 }
 
+.address {
+  margin: .7rem 0 0;
+  font-size: 1.1rem;
+}
+
 .coords {
   font-size: 1.2rem;
   font-weight: 700;
