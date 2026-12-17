@@ -3,83 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Share my location | Blind Tech Raj</title>
+<title>Share my location - Blind Tech Raj</title>
+<meta name="description" content="One tap finds where you are and makes a message with a map link you can copy or send on WhatsApp.">
 <meta name="theme-color" content="#101820">
-<style>
-  :root { color-scheme: dark; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #101820; color: #ffffff;
-    font-size: 1.35rem; line-height: 1.6;
-    margin: 0; padding: 1.25rem 1rem 3rem;
-  }
-  h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
-  h2 { font-size: 1.4rem; margin: 2rem 0 .5rem; }
-  p { max-width: 38rem; }
-  .status { font-size: 1.3rem; min-height: 3.4rem; margin: 1rem 0 0; }
-  .address { font-size: 1.3rem; margin: .5rem 0 0; }
-  .buttons { display: grid; gap: .75rem; grid-template-columns: 1fr; margin: 1.25rem 0; }
-  button, a.big {
-    font: inherit; font-size: 1.5rem; font-weight: 600;
-    padding: 1.5rem 1rem; border-radius: .75rem; border: 3px solid #ffffff;
-    background: #1d2b38; color: #ffffff; width: 100%;
-    text-align: center; text-decoration: none; display: block;
-    box-sizing: border-box;
-  }
-  button:focus-visible, button:hover, a.big:focus-visible, a.big:hover {
-    outline: 4px solid #ffd24d; outline-offset: 3px;
-  }
-  button.primary { background: #1d4a38; }
-  #result[hidden] { display: none; }
-  .coords { font-size: 1.25rem; font-weight: 700; margin: .5rem 0; word-break: break-word; }
-  .share-text {
-    background: #0b1218; border: 3px solid #2b3f52; border-radius: .75rem;
-    padding: .9rem; font-size: 1.2rem; word-break: break-word;
-  }
-  a { color: #ffd24d; text-underline-offset: .2em; }
-  .skip {
-    position: absolute; left: -9999px; top: 0;
-    background: Canvas; color: CanvasText;
-    padding: .75rem 1rem; z-index: 10;
-  }
-  .skip:focus { left: 1rem; top: 1rem; outline: 3px solid currentColor; }
-  footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
-</style>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 
 <a class="skip" href="#main">Skip to main content</a>
 
-<header>
-  <h1>Share my location</h1>
-  <p>One tap finds where you are and makes a message with a map link, so you can send it on WhatsApp or anywhere else.</p>
+<header class="site-header">
+  <a class="brand" href="/">Blind Tech Raj</a>
+  <p class="tagline">Technology, made usable by touch and sound.</p>
+
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/tools/player/">Music player</a></li>
+      <li><a href="/tools/location/" aria-current="page">Share my location</a></li>
+      <li><a href="https://youtube.com/@blindtechraj">YouTube</a></li>
+    </ul>
+  </nav>
 </header>
 
 <main id="main">
 
+  <a class="back" href="/tools/">Back to My Tools</a>
+
+  <h1>Share my location</h1>
+  <p class="lede">One tap finds where you are and makes a message with a map link, so you can send it on WhatsApp or anywhere else.</p>
+
   <p>Nothing is looked up until you tap the button. Your location is not saved on this page.</p>
 
-  <button id="share-location" type="button" class="primary">Share my location</button>
+  <button id="share-location" type="button" class="big">Share my location</button>
 
   <p class="status" id="status" role="status" aria-live="polite">Ready. Tap Share my location to begin.</p>
-  <p class="address" id="address-status" role="status" aria-live="polite"></p>
+  <p class="status" id="address-status" role="status" aria-live="polite"></p>
 
   <section id="result" aria-labelledby="result-h" hidden>
     <h2 id="result-h">Your location</h2>
     <p class="coords" id="coords"></p>
     <p class="share-text" id="share-text"></p>
     <div class="buttons">
-      <button id="copy" type="button">Copy message</button>
-      <button id="share" type="button">Send with the share sheet</button>
-      <a class="big" id="map-link" href="#" target="_blank" rel="noopener">Open the map</a>
+      <button id="copy" type="button" class="big">Copy message</button>
+      <button id="share" type="button" class="big">Send with the share sheet</button>
+      <a class="big" id="map-link" target="_blank" rel="noopener noreferrer">Open the map (opens in a new tab)</a>
     </div>
   </section>
 
 </main>
 
-<footer>
-  <p><a href="../">Back to My Tools</a></p>
+<footer class="site-footer">
+  <p>Your location is looked up by your phone and is not stored on this site.</p>
+  <p>Blind Tech Raj. Text first, no adverts, no tracking.</p>
 </footer>
 
 <script>
@@ -277,7 +258,6 @@
   });
 }());
 </script>
-
 
 <script>
   if ('serviceWorker' in navigator) {
