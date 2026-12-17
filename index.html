@@ -3,120 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blind Tech Raj</title>
-<style>
-  :root { color-scheme: light dark; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 1.25rem;
-    line-height: 1.7;
-    max-width: 42rem;
-    margin: 0 auto;
-    padding: 1.5rem 1.25rem 4rem;
-  }
-  h1 { font-size: 2.25rem; line-height: 1.2; margin: 0 0 .25rem; }
-  h2 { font-size: 1.6rem; margin: 2.75rem 0 .5rem; }
-  h3 { font-size: 1.25rem; margin: 1.5rem 0 .25rem; }
-  p, li { max-width: 38rem; }
-  .tag { font-size: 1.1rem; opacity: .85; margin-top: 0; }
-  a { text-underline-offset: .2em; }
-  a:focus-visible, a:hover { outline: 3px solid currentColor; outline-offset: 3px; }
-  ul { padding-left: 1.25rem; }
-  nav ul { list-style: none; padding: 0; margin: 1rem 0 0; }
-  nav li { margin: .35rem 0; }
-  nav a { display: inline-block; padding: .2rem 0; }
-  .skip {
-    position: absolute; left: -9999px; top: 0;
-    background: Canvas; color: CanvasText;
-    padding: .75rem 1rem; z-index: 10;
-  }
-  .skip:focus { left: 1rem; top: 1rem; outline: 3px solid currentColor; }
-  hr { border: 0; border-top: 1px solid currentColor; opacity: .2; margin: 2.5rem 0 0; }
-  footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
-</style>
-<link rel="manifest" href="/manifest.webmanifest">
+<title>Blind Tech Raj - technology made usable by touch and sound</title>
+<meta name="description" content="Blind Tech Raj: a blind technology writer and YouTuber from Punjab. Apps tested with TalkBack, screen reader guides in Punjabi and Hindi, free browser tools, and the VoiceVault Android app.">
 <meta name="theme-color" content="#101820">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 
 <a class="skip" href="#main">Skip to main content</a>
 
-<header>
-  <h1>Blind Tech Raj</h1>
-  <p class="tag">Technology, made usable by touch and sound.</p>
+<header class="site-header">
+  <span class="brand">Blind Tech Raj</span>
+  <p class="tagline">Technology, made usable by touch and sound.</p>
+
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/tools/player/">Music player</a></li>
+      <li><a href="/tools/location/">Share my location</a></li>
+      <li><a href="https://youtube.com/@blindtechraj">YouTube</a></li>
+    </ul>
+  </nav>
+
+  <nav class="site-nav" aria-label="Sections on this page">
+    <ul>
+      <li><a href="#about">About me</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#app">VoiceVault app</a></li>
+      <li><a href="#demos">App demos</a></li>
+      <li><a href="#guides">Screen reader guides</a></li>
+      <li><a href="#contact">Get in touch</a></li>
+    </ul>
+  </nav>
 </header>
-
-<nav aria-label="Sections on this page">
-  <h2>On this page</h2>
-  <ul>
-    <li><a href="#about">About me</a></li>
-    <li><a href="#demos">App demos</a></li>
-    <li><a href="#guides">Screen reader guides</a></li>
-    <li><a href="#watch">Watch on YouTube</a></li>
-    <li><a href="#contact">Get in touch</a></li>
-  </ul>
-</nav>
-
-<nav aria-label="Other pages">
-  <h2>Other pages</h2>
-  <ul>
-    <li><a href="tools/">My Tools</a>: speaker cleaner and left and right test.</li>
-  </ul>
-</nav>
 
 <main id="main">
 
-  <section id="about" aria-labelledby="about-h">
+  <h1>Blind Tech Raj</h1>
+
+  <section id="about" aria-labelledby="about-h" tabindex="-1">
     <h2 id="about-h">About me</h2>
     <p>I am Rajkaran Singh, from Punjab. I am blind, and I make videos about the technology that actually works when you cannot see the screen.</p>
-    <p>Every page here is text first. It reads cleanly with a screen reader, works with large text, and has no adverts, no scripts and no images.</p>
+    <p>Every page here is text first. It reads cleanly with a screen reader, works with large text, and has no adverts and no tracking.</p>
   </section>
 
-  <hr>
+  <section id="tools" aria-labelledby="tools-h" tabindex="-1">
+    <h2 id="tools-h">Tools</h2>
+    <p>Four tools that run in this browser. Nothing to install, nothing to sign up for.</p>
 
-  <section id="demos" aria-labelledby="demos-h">
+    <div class="card">
+      <h3>Music player</h3>
+      <p>Plays the songs on your phone. Big buttons, everything spoken, and the speed, colours and text size are yours to set.</p>
+      <p class="meta">Works offline once it has opened.</p>
+      <a class="go" href="/tools/player/">Open the music player</a>
+    </div>
+
+    <div class="card">
+      <h3>Share my location</h3>
+      <p>Finds where you are and makes a message with a map link, ready to send on WhatsApp or anywhere else.</p>
+      <p class="meta">Needs a signal.</p>
+      <a class="go" href="/tools/location/">Open Share my location</a>
+    </div>
+
+    <div class="card">
+      <h3>Speaker cleaner</h3>
+      <p>A 30 second low tone that shakes dust and water out of the phone speaker.</p>
+      <p class="meta">Works offline once it has opened.</p>
+      <a class="go" href="/tools/#cleaner">Go to the speaker cleaner</a>
+    </div>
+
+    <div class="card">
+      <h3>Left and right test</h3>
+      <p>A short tone in the left ear, then the right ear, then both, with each one spoken.</p>
+      <p class="meta">Works offline once it has opened.</p>
+      <a class="go" href="/tools/#channel">Go to the left and right test</a>
+    </div>
+  </section>
+
+  <section id="app" aria-labelledby="app-h" tabindex="-1">
+    <h2 id="app-h">VoiceVault, the Android app</h2>
+    <p>VoiceVault is my voice recorder for Android. Record, then listen back. Version 10.0.</p>
+    <p><a class="go" href="https://blindtechraj.github.io/rajkit/VoiceVault-10.0.apk">Download VoiceVault 10.0 (APK)</a></p>
+    <p class="meta">Tap the link, then open the file when the download finishes. Android will ask you to allow installs from Chrome the first time; allow it, then tap Install.</p>
+    <p class="meta">If anything in VoiceVault does not work with TalkBack, tell me in a comment on any video and I will fix it.</p>
+  </section>
+
+  <section id="demos" aria-labelledby="demos-h" tabindex="-1">
     <h2 id="demos-h">App demos</h2>
     <p>When a new Android app is worth knowing about, I try it with a screen reader and record what happens. The videos cover text to speech voices, screen readers, games, and everyday apps.</p>
     <p>Each demo answers the same questions: can you reach every control, does it speak its state, and is anything impossible without sight.</p>
-    <p><a href="https://youtube.com/@blindtechraj">Watch the app demos on YouTube</a></p>
+    <p><a class="go" href="https://youtube.com/@blindtechraj">Watch the app demos on YouTube</a></p>
   </section>
 
-  <hr>
-
-  <section id="guides" aria-labelledby="guides-h">
+  <section id="guides" aria-labelledby="guides-h" tabindex="-1">
     <h2 id="guides-h">Screen reader guides</h2>
     <p>Step by step videos in English and Hindi on setting up a phone with a screen reader: TalkBack settings, voices, gestures, and the small settings that make a big difference.</p>
-    <p><a href="https://youtube.com/@blindtechraj">Watch the guides on YouTube</a></p>
+    <p><a class="go" href="https://youtube.com/@blindtechraj">Watch the guides on YouTube</a></p>
   </section>
 
-  <hr>
-
-  <section id="watch" aria-labelledby="watch-h">
-    <h2 id="watch-h">Watch on YouTube</h2>
-    <p>The channel is <a href="https://youtube.com/@blindtechraj">Blind Tech Raj</a>. New videos go up there first.</p>
-  </section>
-
-  <hr>
-
-  <section id="contact" aria-labelledby="contact-h">
+  <section id="contact" aria-labelledby="contact-h" tabindex="-1">
     <h2 id="contact-h">Get in touch</h2>
     <p>Send me a message on YouTube, or leave a comment on any video. I read every one.</p>
     <p>If there is an app you want me to test with a screen reader, say so in a comment and I will try it.</p>
+    <p><a class="go" href="https://youtube.com/@blindtechraj">Blind Tech Raj on YouTube</a></p>
   </section>
 
 </main>
 
-<footer>
-  <p>This site is plain HTML. No adverts, no tracking, no scripts.</p>
+<footer class="site-footer">
+  <p>Blind Tech Raj. Text first, no adverts, no tracking.</p>
+  <p>Pages open again without a signal once you have visited them.</p>
+  <p><a href="https://youtube.com/@blindtechraj">YouTube: Blind Tech Raj</a></p>
 </footer>
 
-
 <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js');
-    });
-  }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
