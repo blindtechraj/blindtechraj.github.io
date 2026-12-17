@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Blind Tech Raj",
   "short_name": "Blind Tech Raj",
-  "description": "Technology, made usable by touch and sound. Blind Tech Raj: app demos, screen reader guides and simple tools.",
+  "description": "Technology, made usable by touch and sound. App demos tested with TalkBack, screen reader guides, and simple tools that work with a screen reader.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -18,6 +18,7 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "Music player", "short_name": "Player", "url": "/tools/player/" },
     { "name": "My Tools", "short_name": "Tools", "url": "/tools/" },
     { "name": "Share my location", "short_name": "Location", "url": "/tools/location/" }
   ]
