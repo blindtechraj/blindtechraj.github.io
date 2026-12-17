@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-size="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Player | Blind Tech Raj</title>
+<meta name="theme-color" content="#101820">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<style>
+  :root {
+    --bg: #101820;
+    --fg: #ffffff;
+    --panel: #1d2b38;
+    --panel-2: #0b1218;
+    --line: #ffffff;
+    --accent: #ffd24d;
+    --accent-fg: #101820;
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #ffffff;
+    --fg: #000000;
+    --panel: #eeeeee;
+    --panel-2: #ffffff;
+    --line: #000000;
+    --accent: #0b4fa8;
+    --accent-fg: #ffffff;
+    color-scheme: light;
+  }
+  html[data-theme="yellow"] {
+    --bg: #000000;
+    --fg: #ffea00;
+    --panel: #000000;
+    --panel-2: #000000;
+    --line: #ffea00;
+    --accent: #00ffea;
+    --accent-fg: #000000;
+    color-scheme: dark;
+  }
+  html { font-size: 100%; }
+  html[data-size="large"] { font-size: 125%; }
+  html[data-size="xlarge"] { font-size: 150%; }
+  body {
+    margin: 0;
+    padding: 1.25rem 1rem 3rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+  main, header, footer { max-width: 42rem; margin: 0 auto; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .35rem; }
+  h2 { font-size: 1.45rem; margin: 2rem 0 .6rem; }
+  h3 { font-size: 1.2rem; margin: 1.25rem 0 .4rem; }
+  p { max-width: 38rem; margin: .5rem 0; }
+  .tag { font-size: 1.05rem; margin: 0 0 .5rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible, button:focus-visible, select:focus-visible,
+  input:focus-visible, label:focus-visible {
+    outline: 5px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .skip {
+    position: absolute; left: -9999px; top: 0;
+    background: var(--bg); color: var(--fg);
+    padding: .9rem 1rem; z-index: 10; border: 3px solid var(--line);
+  }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  .status {
+    border: 3px solid var(--line);
+    border-radius: .75rem;
+    background: var(--panel-2);
+    padding: .9rem 1rem;
+    margin: 1rem 0 0;
+    font-size: 1.15rem;
+    min-height: 2.6rem;
+  }
+  .alert {
+    border: 4px solid var(--accent);
+    border-radius: .75rem;
+    padding: .9rem 1rem;
+    margin: 1rem 0 0;
+    font-weight: 700;
+  }
+  .alert[hidden] { display: none; }
+
+  section {
+    border: 3px solid var(--line);
+    border-radius: 1rem;
+    padding: 1rem;
+    margin: 1.25rem 0;
+    background: var(--panel-2);
+  }
+  section > h2 { margin-top: 0; }
+
+  .grid { display: grid; gap: .8rem; grid-template-columns: 1fr; margin: 1rem 0 0; }
+  @media (min-width: 34rem) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  button {
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 700;
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    min-height: 4rem;
+    padding: .9rem .75rem;
+    border: 3px solid var(--line);
+    border-radius: .8rem;
+    background: var(--panel);
+    color: var(--fg);
+    text-align: center;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { border-style: dashed; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.primary:hover { border-color: var(--line); }
+  button.playing { border-width: 6px; }
+
+  .field { margin: 1.25rem 0 0; }
+  .field > label, .field > legend { display: block; font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; }
+  input[type="range"] {
+    width: 100%;
+    box-sizing: border-box;
+    height: 3.5rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  input[type="range"]:disabled { opacity: 1; }
+  select {
+    font: inherit;
+    font-size: 1.2rem;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 3.75rem;
+    padding: .6rem;
+    border: 3px solid var(--line);
+    border-radius: .7rem;
+    background: var(--panel);
+    color: var(--fg);
+  }
+  .times { font-size: 1.15rem; font-weight: 700; margin: .35rem 0 0; }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .checkline {
+    display: flex;
+    gap: .9rem;
+    align-items: flex-start;
+    margin: 1rem 0;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  .checkline input { width: 2rem; height: 2rem; flex: 0 0 auto; margin: .15rem 0 0; accent-color: var(--accent); }
+  .checkline label { flex: 1 1 auto; }
+  fieldset { border: 0; padding: 0; margin: 1.25rem 0 0; }
+  fieldset > legend { font-size: 1.2rem; font-weight: 700; padding: 0; margin: 0 0 .5rem; }
+  .radios { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+  @media (min-width: 34rem) { .radios { grid-template-columns: 1fr 1fr; } }
+
+  #now-title { font-size: 1.35rem; font-weight: 700; margin: .25rem 0; word-break: break-word; }
+  #now-meta { font-size: 1.05rem; margin: .25rem 0 0; }
+
+  ul.playlist { list-style: none; padding: 0; margin: 1rem 0 0; }
+  ul.playlist li {
+    display: grid;
+    gap: .6rem;
+    grid-template-columns: 1fr;
+    border-top: 2px solid var(--line);
+    padding: .8rem 0;
+  }
+  @media (min-width: 34rem) { ul.playlist li { grid-template-columns: 1fr auto; } }
+  ul.playlist li:first-child { border-top: 0; }
+  ul.playlist button { font-size: 1.1rem; text-align: left; padding: .8rem .75rem; }
+  ul.playlist button.remove { font-size: 1.05rem; }
+  ul.playlist button[aria-current="true"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .empty { font-style: normal; font-weight: 700; }
+  footer { margin-top: 2.5rem; font-size: 1rem; }
+  @media (forced-colors: active) {
+    section, .status, button, select { border-color: CanvasText; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <h1>Music Player</h1>
+  <p class="tag">Pick songs from your phone, play them, and change anything you like. Works offline.</p>
+</header>
+
+<p id="status" class="status" role="status" aria-live="polite">Ready. Tap Choose audio files to pick songs.</p>
+<p id="alert" class="alert" role="alert" aria-live="assertive" hidden></p>
+
+<main id="main">
+
+  <section aria-labelledby="files-h">
+    <h2 id="files-h">Your songs</h2>
+    <div class="grid">
+      <button id="pick" class="primary" type="button">Choose audio files</button>
+      <button id="clear" type="button" disabled>Remove all songs</button>
+    </div>
+    <input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.weba,.3gp" multiple hidden>
+    <p>Your songs stay on this phone. Nothing is uploaded, and the player never uses the internet.</p>
+  </section>
+
+  <section aria-labelledby="now-h">
+    <h2 id="now-h">Now playing</h2>
+    <p id="now-title">No song yet.</p>
+    <p id="now-meta">Choose a file to start.</p>
+  </section>
+
+  <section aria-labelledby="controls-h">
+    <h2 id="controls-h">Playback</h2>
+    <div class="grid">
+      <button id="play" type="button" disabled>Play</button>
+      <button id="prev" type="button" disabled>Previous song</button>
+      <button id="next" type="button" disabled>Next song</button>
+      <button id="rewind" type="button" disabled>Rewind 10 seconds</button>
+      <button id="forward" type="button" disabled>Forward 30 seconds</button>
+      <button id="preview" type="button" disabled>Preview first 20 seconds</button>
+    </div>
+
+    <div class="field">
+      <label for="seek">Position in song<span class="sr-only" id="seek-spoken">, no song loaded</span></label>
+      <input id="seek" type="range" min="0" max="0" value="0" step="5" disabled aria-valuetext="No song loaded">
+      <p class="times" id="times" aria-hidden="true">0:00 / 0:00</p>
+    </div>
+
+    <div class="field">
+      <label for="speed">Speed<span class="sr-only" id="speed-spoken">, 1 times normal speed</span></label>
+      <input id="speed" type="range" min="0.5" max="3" step="0.05" value="1" aria-valuetext="1 times normal speed">
+      <p class="times" id="speed-readout" aria-hidden="true">1 times normal speed</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="settings-h">
+    <h2 id="settings-h">Settings</h2>
+    <p>Every change is saved on this phone and used next time.</p>
+
+    <div class="field">
+      <label for="set-speed">Speed step</label>
+      <select id="set-speed">
+        <option value="0.5">0.5 times</option>
+        <option value="0.75">0.75 times</option>
+        <option value="1" selected>1 times (normal)</option>
+        <option value="1.25">1.25 times</option>
+        <option value="1.5">1.5 times</option>
+        <option value="1.75">1.75 times</option>
+        <option value="2">2 times</option>
+        <option value="2.5">2.5 times</option>
+        <option value="3">3 times</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="set-rewind">Rewind button jumps back</label>
+      <select id="set-rewind">
+        <option value="5">5 seconds</option>
+        <option value="10" selected>10 seconds</option>
+        <option value="15">15 seconds</option>
+        <option value="30">30 seconds</option>
+        <option value="60">1 minute</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="set-forward">Forward button jumps ahead</label>
+      <select id="set-forward">
+        <option value="10">10 seconds</option>
+        <option value="15">15 seconds</option>
+        <option value="30" selected>30 seconds</option>
+        <option value="60">1 minute</option>
+        <option value="120">2 minutes</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="set-preview">Preview button plays for</label>
+      <select id="set-preview">
+        <option value="10">10 seconds</option>
+        <option value="15">15 seconds</option>
+        <option value="20" selected>20 seconds</option>
+        <option value="30">30 seconds</option>
+        <option value="60">1 minute</option>
+      </select>
+    </div>
+
+    <div class="checkline">
+      <input id="set-announce" type="checkbox" checked>
+      <label for="set-announce">Announce position while playing, every 30 seconds</label>
+    </div>
+
+    <fieldset>
+      <legend>Colours</legend>
+      <div class="radios">
+        <div class="checkline">
+          <input id="theme-dark" type="radio" name="theme" value="dark" checked>
+          <label for="theme-dark">Dark, white text</label>
+        </div>
+        <div class="checkline">
+          <input id="theme-light" type="radio" name="theme" value="light">
+          <label for="theme-light">Light, black text</label>
+        </div>
+        <div class="checkline">
+          <input id="theme-yellow" type="radio" name="theme" value="yellow">
+          <label for="theme-yellow">Yellow on black</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Text size</legend>
+      <div class="radios">
+        <div class="checkline">
+          <input id="size-normal" type="radio" name="size" value="normal" checked>
+          <label for="size-normal">Normal</label>
+        </div>
+        <div class="checkline">
+          <input id="size-large" type="radio" name="size" value="large">
+          <label for="size-large">Large</label>
+        </div>
+        <div class="checkline">
+          <input id="size-xlarge" type="radio" name="size" value="xlarge">
+          <label for="size-xlarge">Extra large</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Repeat</legend>
+      <div class="radios">
+        <div class="checkline">
+          <input id="repeat-off" type="radio" name="repeat" value="off" checked>
+          <label for="repeat-off">Off, stop at the end</label>
+        </div>
+        <div class="checkline">
+          <input id="repeat-all" type="radio" name="repeat" value="all">
+          <label for="repeat-all">Repeat the whole playlist</label>
+        </div>
+        <div class="checkline">
+          <input id="repeat-one" type="radio" name="repeat" value="one">
+          <label for="repeat-one">Repeat one song</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="checkline">
+      <input id="set-shuffle" type="checkbox">
+      <label for="set-shuffle">Shuffle, play songs in random order</label>
+    </div>
+  </section>
+
+  <section aria-labelledby="list-h">
+    <h2 id="list-h">Playlist</h2>
+    <p id="list-count" class="empty">No songs in the playlist yet.</p>
+    <ul class="playlist" id="playlist" aria-label="Songs in your playlist"></ul>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="../">Back to My Tools</a> &middot; <a href="/">Blind Tech Raj home</a></p>
+</footer>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  var audio = document.getElementById('audio');
+  var statusEl = document.getElementById('status');
+  var alertEl = document.getElementById('alert');
+  var pickBtn = document.getElementById('pick');
+  var clearBtn = document.getElementById('clear');
+  var fileInput = document.getElementById('file');
+  var playBtn = document.getElementById('play');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var rewindBtn = document.getElementById('rewind');
+  var forwardBtn = document.getElementById('forward');
+  var previewBtn = document.getElementById('preview');
+  var seekEl = document.getElementById('seek');
+  var speedEl = document.getElementById('speed');
+  var speedReadout = document.getElementById('speed-readout');
+  var seekSpoken = document.getElementById('seek-spoken');
+  var speedSpoken = document.getElementById('speed-spoken');
+  var timesEl = document.getElementById('times');
+  var nowTitle = document.getElementById('now-title');
+  var nowMeta = document.getElementById('now-meta');
+  var playlistEl = document.getElementById('playlist');
+  var listCount = document.getElementById('list-count');
+  var setSpeedSel = document.getElementById('set-speed');
+  var setRewindSel = document.getElementById('set-rewind');
+  var setForwardSel = document.getElementById('set-forward');
+  var setPreviewSel = document.getElementById('set-preview');
+  var setAnnounceBox = document.getElementById('set-announce');
+  var setShuffleBox = document.getElementById('set-shuffle');
+
+  var SETTINGS_KEY = 'btrPlayerSettings1';
+  var DEFAULTS = {
+    speed: 1,
+    rewind: 10,
+    forward: 30,
+    preview: 20,
+    announce: true,
+    theme: 'dark',
+    size: 'normal',
+    repeat: 'off',
+    shuffle: false
+  };
+  var settings = {};
+  var tracks = [];
+  var index = -1;
+  var currentUrl = null;
+  var previewStopAt = null;
+  var previewReturnTo = 0;
+  var justEnded = false;
+  var previewStopping = false;
+  var lastSecond = -1;
+  var lastAnnounceSecond = -1;
+  var sayToken = 0;
+  var speedAnnounceTimer = null;
+
+  /* ---------- spoken helpers ---------- */
+
+  function say(text) {
+    var token = ++sayToken;
+    statusEl.textContent = '';
+    window.setTimeout(function () {
+      if (token === sayToken) statusEl.textContent = text;
+    }, 60);
+  }
+
+  function warn(text) {
+    alertEl.hidden = false;
+    alertEl.textContent = text;
+  }
+
+  function clearWarn() {
+    alertEl.hidden = true;
+    alertEl.textContent = '';
+  }
+
+  function spokenTime(seconds) {
+    var total = Math.max(0, Math.round(seconds || 0));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    var parts = [];
+    if (h) { parts.push(h === 1 ? '1 hour' : h + ' hours'); }
+    if (m) { parts.push(m === 1 ? '1 minute' : m + ' minutes'); }
+    if (s || !parts.length) { parts.push(s === 1 ? '1 second' : s + ' seconds'); }
+    return parts.join(' ');
+  }
+
+  function clockTime(seconds) {
+    var total = Math.max(0, Math.round(seconds || 0));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    var mm = h ? String(m).padStart(2, '0') : String(m);
+    return (h ? h + ':' : '') + mm + ':' + String(s).padStart(2, '0');
+  }
+
+  function speedText(value) {
+    var v = Number(value);
+    var label = (Math.round(v * 100) / 100).toString();
+    return label + (v === 1 ? ' time normal speed' : ' times normal speed');
+  }
+
+  /* ---------- settings ---------- */
+
+  function loadSettings() {
+    settings = {};
+    for (var k in DEFAULTS) {
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) { settings[k] = DEFAULTS[k]; }
+    }
+    try {
+      var raw = window.localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.speed === 'number' && saved.speed >= 0.5 && saved.speed <= 3) { settings.speed = saved.speed; }
+          if ([5, 10, 15, 30, 60].indexOf(saved.rewind) !== -1) { settings.rewind = saved.rewind; }
+          if ([10, 15, 30, 60, 120].indexOf(saved.forward) !== -1) { settings.forward = saved.forward; }
+          if ([10, 15, 20, 30, 60].indexOf(saved.preview) !== -1) { settings.preview = saved.preview; }
+          if (typeof saved.announce === 'boolean') { settings.announce = saved.announce; }
+          if (['dark', 'light', 'yellow'].indexOf(saved.theme) !== -1) { settings.theme = saved.theme; }
+          if (['normal', 'large', 'xlarge'].indexOf(saved.size) !== -1) { settings.size = saved.size; }
+          if (['off', 'all', 'one'].indexOf(saved.repeat) !== -1) { settings.repeat = saved.repeat; }
+          if (typeof saved.shuffle === 'boolean') { settings.shuffle = saved.shuffle; }
+        }
+      }
+    } catch (error) {
+      /* Settings cannot be stored here. The player still works for this session. */
+    }
+  }
+
+  function saveSettings() {
+    try {
+      window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (error) {
+      /* Nothing to do: the player works, it just will not remember. */
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    document.documentElement.setAttribute('data-size', settings.size);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', settings.theme === 'light' ? '#ffffff' : (settings.theme === 'yellow' ? '#000000' : '#101820'));
+    }
+  }
+
+  function reflectSettings() {
+    applyTheme();
+    speedEl.value = String(settings.speed);
+    setSpeedSel.value = String(settings.speed);
+    speedReadout.textContent = speedText(settings.speed);
+    speedEl.setAttribute('aria-valuetext', speedText(settings.speed));
+    if (speedSpoken) { speedSpoken.textContent = ', ' + speedText(settings.speed); }
+    setRewindSel.value = String(settings.rewind);
+    setForwardSel.value = String(settings.forward);
+    setPreviewSel.value = String(settings.preview);
+    setAnnounceBox.checked = !!settings.announce;
+    setShuffleBox.checked = !!settings.shuffle;
+    var themeRadio = document.querySelector('input[name="theme"][value="' + settings.theme + '"]');
+    if (themeRadio) { themeRadio.checked = true; }
+    var sizeRadio = document.querySelector('input[name="size"][value="' + settings.size + '"]');
+    if (sizeRadio) { sizeRadio.checked = true; }
+    var repeatRadio = document.querySelector('input[name="repeat"][value="' + settings.repeat + '"]');
+    if (repeatRadio) { repeatRadio.checked = true; }
+    rewindBtn.textContent = 'Rewind ' + spokenTime(settings.rewind);
+    forwardBtn.textContent = 'Forward ' + spokenTime(settings.forward);
+    previewBtn.textContent = 'Preview first ' + spokenTime(settings.preview);
+    audio.playbackRate = settings.speed;
+    audio.preservesPitch = true;
+  }
+
+  function applySpeed(value, announce) {
+    var v = Math.min(3, Math.max(0.5, Math.round(Number(value) * 100) / 100));
+    settings.speed = v;
+    audio.playbackRate = v;
+    speedEl.value = String(v);
+    setSpeedSel.value = String(v);
+    speedReadout.textContent = speedText(v);
+    speedEl.setAttribute('aria-valuetext', speedText(v));
+    if (speedSpoken) { speedSpoken.textContent = ', ' + speedText(v); }
+    saveSettings();
+    if (announce) {
+      if (speedAnnounceTimer) { window.clearTimeout(speedAnnounceTimer); }
+      speedAnnounceTimer = window.setTimeout(function () {
+        speedAnnounceTimer = null;
+        say('Speed ' + speedText(v) + '.');
+      }, 700);
+    }
+  }
+
+  /* ---------- song storage (IndexedDB) ---------- */
+
+  var DB_NAME = 'btrPlayer';
+  var DB_VERSION = 1;
+  var STORE = 'tracks';
+  var dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) { return dbPromise; }
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) {
+        reject(new Error('This browser cannot save songs.'));
+        return;
+      }
+      var request;
+      try {
+        request = window.indexedDB.open(DB_NAME, DB_VERSION);
+      } catch (error) {
+        reject(error);
+        return;
+      }
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error || new Error('Storage error.')); };
+      request.onblocked = function () { reject(new Error('Storage is busy.')); };
+    });
+    return dbPromise;
+  }
+
+  function dbRequest(mode, run) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, mode);
+        var store = tx.objectStore(STORE);
+        var request = run(store);
+        tx.oncomplete = function () { resolve(request && request.result); };
+        tx.onerror = function () { reject(tx.error || new Error('Storage error.')); };
+        tx.onabort = function () { reject(tx.error || new Error('Storage error.')); };
+      });
+    });
+  }
+
+  function dbGetAll() {
+    return dbRequest('readonly', function (store) { return store.getAll(); }).then(function (rows) {
+      return (rows || []).slice().sort(function (a, b) { return (a.addedAt || 0) - (b.addedAt || 0); });
+    });
+  }
+
+  function dbPut(record) {
+    return dbRequest('readwrite', function (store) { return store.put(record); });
+  }
+
+  function dbDelete(id) {
+    return dbRequest('readwrite', function (store) { return store.delete(id); });
+  }
+
+  function dbClear() {
+    return dbRequest('readwrite', function (store) { return store.clear(); });
+  }
+
+  /* ---------- playlist ---------- */
+
+  function trackLabel(i) {
+    var t = tracks[i];
+    return (i + 1) + '. ' + t.name;
+  }
+
+  function renderPlaylist() {
+    playlistEl.textContent = '';
+    if (!tracks.length) {
+      listCount.textContent = 'No songs in the playlist yet.';
+    } else if (tracks.length === 1) {
+      listCount.textContent = '1 song in the playlist.';
+    } else {
+      listCount.textContent = tracks.length + ' songs in the playlist.';
+    }
+    tracks.forEach(function (track, i) {
+      var li = document.createElement('li');
+
+      var playThis = document.createElement('button');
+      playThis.type = 'button';
+      playThis.className = 'track-play';
+      playThis.textContent = trackLabel(i);
+      playThis.setAttribute('aria-label', 'Play song ' + (i + 1) + ', ' + track.name);
+      if (i === index) { playThis.setAttribute('aria-current', 'true'); }
+      playThis.addEventListener('click', function () {
+        loadTrack(i, true);
+      });
+
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove song ' + (i + 1) + ', ' + track.name + ', from the playlist');
+      remove.addEventListener('click', function () {
+        removeTrack(i);
+      });
+
+      li.appendChild(playThis);
+      li.appendChild(remove);
+      playlistEl.appendChild(li);
+    });
+
+    var hasTracks = tracks.length > 0;
+    clearBtn.disabled = !hasTracks;
+    prevBtn.disabled = !hasTracks;
+    nextBtn.disabled = !hasTracks;
+    previewBtn.disabled = !hasTracks;
+    rewindBtn.disabled = !hasTracks;
+    forwardBtn.disabled = !hasTracks;
+    if (!hasTracks) {
+      playBtn.disabled = true;
+      playBtn.textContent = 'Play';
+    } else {
+      playBtn.disabled = false;
+      playBtn.textContent = audio.paused ? 'Play' : 'Pause';
+    }
+  }
+
+  function updateNowPlaying() {
+    if (index < 0 || !tracks[index]) {
+      nowTitle.textContent = 'No song yet.';
+      nowMeta.textContent = 'Choose a file to start.';
+      return;
+    }
+    nowTitle.textContent = tracks[index].name;
+    var position = index + 1;
+    var bits = ['Song ' + position + ' of ' + tracks.length];
+    if (settings.shuffle) { bits.push('shuffle on'); }
+    if (settings.repeat === 'one') { bits.push('repeat one'); }
+    if (settings.repeat === 'all') { bits.push('repeat all'); }
+    nowMeta.textContent = bits.join(', ') + '.';
+  }
+
+  function updateSeekSpoken() {
+    if (!seekSpoken) { return; }
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      seekSpoken.textContent = ', ' + spokenTime(audio.currentTime) + ' of ' + spokenTime(audio.duration);
+    } else {
+      seekSpoken.textContent = ', no song loaded';
+    }
+  }
+
+  function updateSeekLimits() {
+    var duration = audio.duration;
+    if (isFinite(duration) && duration > 0) {
+      seekEl.disabled = false;
+      seekEl.max = String(Math.round(duration));
+      seekEl.value = String(Math.round(audio.currentTime || 0));
+      seekEl.setAttribute('aria-valuetext', spokenTime(audio.currentTime) + ' of ' + spokenTime(duration));
+      timesEl.textContent = clockTime(audio.currentTime) + ' / ' + clockTime(duration);
+      updateSeekSpoken();
+    } else {
+      seekEl.disabled = true;
+      seekEl.max = '0';
+      seekEl.value = '0';
+      seekEl.setAttribute('aria-valuetext', 'No song loaded');
+      timesEl.textContent = '0:00 / 0:00';
+      if (seekSpoken) { seekSpoken.textContent = ', no song loaded'; }
+    }
+  }
+
+  function addFiles(files) {
+    var accepted = [];
+    Array.prototype.forEach.call(files, function (file) {
+      var looksAudio = (file.type && file.type.indexOf('audio') === 0) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|3gp)$/i.test(file.name);
+      if (looksAudio) { accepted.push(file); }
+    });
+    if (!accepted.length) {
+      warn('Those files are not audio files. Pick music files such as MP3 or M4A.');
+      say('Those files are not audio files. Pick music files such as MP3 or M4A.');
+      return Promise.resolve();
+    }
+    var storageFailed = false;
+    var chain = Promise.resolve();
+    accepted.forEach(function (file, i) {
+      var record = {
+        id: 'track-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 8),
+        name: file.name || 'Untitled audio',
+        type: file.type || 'audio/mpeg',
+        size: file.size || 0,
+        addedAt: Date.now() + i,
+        blob: file
+      };
+      tracks.push(record);
+      chain = chain.then(function () {
+        return dbPut(record).catch(function (error) {
+          storageFailed = true;
+        });
+      });
+    });
+    return chain.then(function () {
+      renderPlaylist();
+      if (index < 0) {
+        loadTrack(0, false);
+        say('Added ' + (accepted.length === 1 ? '1 song' : accepted.length + ' songs') + '. ' + tracks.length + ' in the playlist. Ready to play ' + tracks[0].name + '.');
+      } else {
+        say('Added ' + (accepted.length === 1 ? '1 song' : accepted.length + ' songs') + '. ' + tracks.length + ' in the playlist.');
+      }
+      if (storageFailed) {
+        warn('Some songs could not be saved on this phone, so they will be gone next time. They will still play now.');
+      } else {
+        clearWarn();
+      }
+    });
+  }
+
+  function removeTrack(i) {
+    var track = tracks[i];
+    var wasCurrent = i === index;
+    tracks.splice(i, 1);
+    dbDelete(track.id).catch(function () { /* it will be pruned next time */ });
+    if (!tracks.length) {
+      index = -1;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+      updateNowPlaying();
+      updateSeekLimits();
+      renderPlaylist();
+      say('Playlist is empty. ' + track.name + ' removed.');
+      return;
+    }
+    if (wasCurrent) {
+      var nextIndex = Math.min(i, tracks.length - 1);
+      index = -1;
+      loadTrack(nextIndex, !audio.paused);
+      say(track.name + ' removed.');
+    } else {
+      if (i < index) { index = index - 1; }
+      renderPlaylist();
+      updateNowPlaying();
+      say(track.name + ' removed. ' + tracks.length + ' songs left.');
+    }
+  }
+
+  /* ---------- playback ---------- */
+
+  function loadTrack(i, autoplay) {
+    if (i < 0 || i >= tracks.length) { return; }
+    var track = tracks[i];
+    if (currentUrl) { URL.revokeObjectURL(currentUrl); }
+    currentUrl = URL.createObjectURL(track.blob);
+    previewStopAt = null;
+    lastSecond = -1;
+    lastAnnounceSecond = -1;
+    audio.src = currentUrl;
+    audio.playbackRate = settings.speed;
+    index = i;
+    updateNowPlaying();
+    updateSeekLimits();
+    renderPlaylist();
+    updateMediaSession();
+    if (autoplay) {
+      play();
+    } else {
+      playBtn.textContent = 'Play';
+      say('Ready: ' + track.name + '. Song ' + (i + 1) + ' of ' + tracks.length + '. Tap Play.');
+    }
+  }
+
+  function play() {
+    if (index < 0) {
+      if (!tracks.length) {
+        say('There are no songs yet. Tap Choose audio files first.');
+        return;
+      }
+      loadTrack(0, true);
+      return;
+    }
+    var promise;
+    try {
+      promise = audio.play();
+    } catch (error) {
+      warn('This song could not be played. Try another file.');
+      return;
+    }
+    if (promise && promise.catch) {
+      promise.catch(function () {
+        warn('This song could not be played. It may be a format this phone cannot open.');
+        say('This song could not be played. Try another file.');
+        playBtn.textContent = 'Play';
+      });
+    }
+  }
+
+  function pause() {
+    audio.pause();
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      if (index >= 0 && tracks[index]) {
+        say('Playing ' + tracks[index].name + '. Song ' + (index + 1) + ' of ' + tracks.length + '.');
+      }
+      play();
+    } else {
+      pause();
+    }
+  }
+
+  function seekTo(seconds, announce) {
+    if (!isFinite(audio.duration) || audio.duration <= 0) { return; }
+    var target = Math.min(audio.duration, Math.max(0, seconds));
+    audio.currentTime = target;
+    updateSeekLimits();
+    if (announce) {
+      say(spokenTime(target) + ' of ' + spokenTime(audio.duration) + '.');
+    }
+  }
+
+  function jump(delta) {
+    if (index < 0) { say('There are no songs yet. Tap Choose audio files first.'); return; }
+    if (!isFinite(audio.duration) || audio.duration <= 0) { return; }
+    previewStopAt = null;
+    var target = Math.min(audio.duration, Math.max(0, audio.currentTime + delta));
+    audio.currentTime = target;
+    updateSeekLimits();
+    var verb = delta < 0 ? 'Rewound ' + spokenTime(-delta) : 'Forward ' + spokenTime(delta);
+    say(verb + '. Now at ' + spokenTime(target) + ' of ' + spokenTime(audio.duration) + '.');
+  }
+
+  function startPreview() {
+    if (index < 0) {
+      if (!tracks.length) { say('There are no songs yet. Tap Choose audio files first.'); return; }
+      loadTrack(0, false);
+    }
+    previewReturnTo = audio.currentTime || 0;
+    previewStopAt = Math.min(isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Infinity, settings.preview);
+    audio.currentTime = 0;
+    play();
+    say('Preview. Playing the first ' + spokenTime(settings.preview) + ' of ' + tracks[index].name + '. It stops by itself and goes back to where you were.');
+  }
+
+  function goNext(fromEnded) {
+    if (!tracks.length) { return; }
+    if (settings.shuffle && tracks.length > 1) {
+      var pick = index;
+      while (pick === index) { pick = Math.floor(Math.random() * tracks.length); }
+      loadTrack(pick, true);
+      say('Shuffle. ' + tracks[pick].name + '. Song ' + (pick + 1) + ' of ' + tracks.length + '.');
+      return;
+    }
+    if (index + 1 < tracks.length) {
+      loadTrack(index + 1, true);
+      say(tracks[index].name + '. Song ' + (index + 1) + ' of ' + tracks.length + '.');
+      return;
+    }
+    if (settings.repeat === 'all' || !fromEnded) {
+      loadTrack(0, true);
+      say('Back to the first song. ' + tracks[0].name + '.');
+      return;
+    }
+    audio.pause();
+    playBtn.textContent = 'Play';
+    say('End of the playlist. ' + tracks[tracks.length - 1].name + ' finished.');
+  }
+
+  function goPrevious() {
+    if (!tracks.length) { return; }
+    if (audio.currentTime > 3 && !settings.shuffle) {
+      audio.currentTime = 0;
+      updateSeekLimits();
+      say('Back to the start of ' + tracks[index].name + '.');
+      return;
+    }
+    if (index - 1 >= 0) {
+      loadTrack(index - 1, true);
+      say(tracks[index].name + '. Song ' + (index + 1) + ' of ' + tracks.length + '.');
+      return;
+    }
+    loadTrack(tracks.length - 1, true);
+    say('Last song. ' + tracks[index].name + '.');
+  }
+
+  /* ---------- events ---------- */
+
+  pickBtn.addEventListener('click', function () {
+    clearWarn();
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var files = fileInput.files;
+    if (!files || !files.length) { return; }
+    addFiles(files);
+    fileInput.value = '';
+  });
+
+  clearBtn.addEventListener('click', function () {
+    if (!tracks.length) { return; }
+    var ok = window.confirm('Remove all ' + tracks.length + ' songs from the playlist? The music files on your phone are not deleted.');
+    if (!ok) { say('Nothing removed.'); return; }
+    tracks = [];
+    index = -1;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+    dbClear().catch(function () { /* ignore */ });
+    updateNowPlaying();
+    updateSeekLimits();
+    renderPlaylist();
+    say('Playlist is empty.');
+  });
+
+  playBtn.addEventListener('click', togglePlay);
+  nextBtn.addEventListener('click', function () { goNext(false); });
+  prevBtn.addEventListener('click', goPrevious);
+  rewindBtn.addEventListener('click', function () { jump(-settings.rewind); });
+  forwardBtn.addEventListener('click', function () { jump(settings.forward); });
+  previewBtn.addEventListener('click', startPreview);
+
+  seekEl.addEventListener('input', function () {
+    if (!isFinite(audio.duration) || audio.duration <= 0) { return; }
+    previewStopAt = null;
+    audio.currentTime = Number(seekEl.value);
+    seekEl.setAttribute('aria-valuetext', spokenTime(seekEl.value) + ' of ' + spokenTime(audio.duration));
+    timesEl.textContent = clockTime(seekEl.value) + ' / ' + clockTime(audio.duration);
+  });
+
+  seekEl.addEventListener('change', function () {
+    if (!isFinite(audio.duration) || audio.duration <= 0) { return; }
+    updateSeekSpoken();
+    if (settings.announce) {
+      say(spokenTime(seekEl.value) + ' of ' + spokenTime(audio.duration) + '.');
+    }
+  });
+
+  speedEl.addEventListener('input', function () { applySpeed(speedEl.value, true); });
+  setSpeedSel.addEventListener('change', function () { applySpeed(setSpeedSel.value, true); });
+
+  setRewindSel.addEventListener('change', function () {
+    settings.rewind = Number(setRewindSel.value);
+    reflectSettings();
+    saveSettings();
+    say('Rewind button now jumps back ' + spokenTime(settings.rewind) + '.');
+  });
+
+  setForwardSel.addEventListener('change', function () {
+    settings.forward = Number(setForwardSel.value);
+    reflectSettings();
+    saveSettings();
+    say('Forward button now jumps ahead ' + spokenTime(settings.forward) + '.');
+  });
+
+  setPreviewSel.addEventListener('change', function () {
+    settings.preview = Number(setPreviewSel.value);
+    reflectSettings();
+    saveSettings();
+    say('Preview now plays ' + spokenTime(settings.preview) + '.');
+  });
+
+  setAnnounceBox.addEventListener('change', function () {
+    settings.announce = setAnnounceBox.checked;
+    saveSettings();
+    say(settings.announce ? 'Position will be announced while playing.' : 'Position will not be announced while playing.');
+  });
+
+  setShuffleBox.addEventListener('change', function () {
+    settings.shuffle = setShuffleBox.checked;
+    saveSettings();
+    updateNowPlaying();
+    say(settings.shuffle ? 'Shuffle on.' : 'Shuffle off.');
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="theme"]'), function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) { return; }
+      settings.theme = radio.value;
+      applyTheme();
+      saveSettings();
+      say('Colours changed.');
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="size"]'), function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) { return; }
+      settings.size = radio.value;
+      applyTheme();
+      saveSettings();
+      say('Text size changed.');
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="repeat"]'), function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) { return; }
+      settings.repeat = radio.value;
+      saveSettings();
+      updateNowPlaying();
+      say(settings.repeat === 'off' ? 'Repeat off.' : (settings.repeat === 'all' ? 'Repeat the whole playlist.' : 'Repeat one song.'));
+    });
+  });
+
+  audio.addEventListener('loadedmetadata', function () {
+    updateSeekLimits();
+    if (index >= 0) {
+      nowMeta.textContent = 'Song ' + (index + 1) + ' of ' + tracks.length + '. Length ' + spokenTime(audio.duration) + '.';
+    }
+  });
+
+  audio.addEventListener('play', function () {
+    playBtn.textContent = 'Pause';
+    playBtn.classList.add('playing');
+    lastAnnounceSecond = Math.floor(audio.currentTime || 0);
+  });
+
+  audio.addEventListener('pause', function () {
+    playBtn.textContent = 'Play';
+    playBtn.classList.remove('playing');
+    if (settings.announce && !justEnded && !previewStopping && index >= 0 && isFinite(audio.duration) && audio.duration > 0) {
+      say('Paused at ' + spokenTime(audio.currentTime) + ' of ' + spokenTime(audio.duration) + '.');
+    }
+    justEnded = false;
+    previewStopping = false;
+  });
+
+  audio.addEventListener('timeupdate', function () {
+    var second = Math.floor(audio.currentTime || 0);
+    if (previewStopAt !== null && audio.currentTime >= previewStopAt) {
+      previewStopAt = null;
+      previewStopping = true;
+      audio.pause();
+      audio.currentTime = previewReturnTo;
+      updateSeekLimits();
+      say('Preview finished. Back at ' + spokenTime(previewReturnTo) + ' of ' + spokenTime(audio.duration) + '.');
+      return;
+    }
+    if (second !== lastSecond) {
+      lastSecond = second;
+      updateSeekLimits();
+    }
+    if (settings.announce && !audio.paused && second - lastAnnounceSecond >= 30) {
+      lastAnnounceSecond = second;
+      say(spokenTime(second) + ' of ' + spokenTime(audio.duration) + '.');
+    }
+  });
+
+  audio.addEventListener('ended', function () {
+    justEnded = true;
+    if (settings.repeat === 'one') {
+      audio.currentTime = 0;
+      play();
+      say('Repeating ' + tracks[index].name + '.');
+      return;
+    }
+    goNext(true);
+  });
+
+  audio.addEventListener('error', function () {
+    if (!audio.currentSrc) { return; }
+    warn('This song could not be played. It may be a format this phone cannot open.');
+    say('This song could not be played. Try another file.');
+    playBtn.textContent = 'Play';
+  });
+
+  /* ---------- lock screen controls ---------- */
+
+  function updateMediaSession() {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata || index < 0 || !tracks[index]) { return; }
+    try {
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: tracks[index].name,
+        artist: 'Blind Tech Raj player',
+        album: 'My music'
+      });
+      navigator.mediaSession.setActionHandler('play', function () { play(); });
+      navigator.mediaSession.setActionHandler('pause', function () { pause(); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { goPrevious(); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { goNext(false); });
+      navigator.mediaSession.setActionHandler('seekbackward', function () { jump(-settings.rewind); });
+      navigator.mediaSession.setActionHandler('seekforward', function () { jump(settings.forward); });
+    } catch (error) {
+      /* Lock screen controls are a bonus. The page still works. */
+    }
+  }
+
+  /* ---------- start ---------- */
+
+  loadSettings();
+  reflectSettings();
+  renderPlaylist();
+  updateSeekLimits();
+  updateNowPlaying();
+
+  dbGetAll().then(function (rows) {
+    if (!rows.length) { return; }
+    tracks = rows;
+    renderPlaylist();
+    loadTrack(0, false);
+    say('Your playlist is back: ' + rows.length + (rows.length === 1 ? ' song' : ' songs') + '. Tap Play to start.');
+  }).catch(function () {
+    /* Storage is not available (for example when the file is opened straight from the phone). */
+  });
+
+  if ('serviceWorker' in navigator) {
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* offline copy is optional */ });
+    } catch (error) {
+      /* ignore */
+    }
+  }
+})();
+</script>
+</body>
+</html>
