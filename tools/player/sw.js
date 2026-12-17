@@ -2,11 +2,12 @@
    Keeps the player files on the phone so it opens with no internet at all.
    Nothing here talks to the network except the first visit that installs it. */
 
-const CACHE = 'btr-player-v1';
+const CACHE = 'btr-player-v2';
 
 const SHELL = [
   './',
   './index.html',
+  './install-punjabi.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
