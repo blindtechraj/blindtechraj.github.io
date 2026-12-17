@@ -1,15 +1,21 @@
 /* Blind Tech Raj service worker.
-   Keeps the page shell so the app opens fast and never shows a browser offline error.
+   Keeps the page shell so pages open fast and never show a browser offline error.
    Pages are fetched from the network first, so edits to the site show up; the cached
-   copy is only used when the network is unavailable. */
+   copy is only used when the network is unavailable.
 
-const CACHE = 'btr-v1';
+   Cache names: this worker owns everything starting with "btr-site-".
+   The music player has its own worker and its own "btr-player-" caches, which this
+   worker must never delete. */
+
+const CACHE = 'btr-site-v2';
 
 const SHELL = [
   '/',
   '/tools/',
   '/tools/location/',
+  '/assets/site.css',
   '/manifest.webmanifest',
+  '/favicon.ico',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-192.png',
@@ -30,7 +36,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    // Only clear this site's older caches. The player's caches stay.
+    await Promise.all(keys
+      .filter((k) => k !== CACHE && k.startsWith('btr-site'))
+      .map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -42,6 +51,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Only this site. YouTube links and anything else goes straight to the network.
   if (url.origin !== self.location.origin) return;
+
+  // The music player is a separate app with its own worker and scope.
+  if (url.pathname.startsWith('/tools/player/')) return;
 
   const accept = request.headers.get('accept') || '';
   if (request.mode === 'navigate' || accept.includes('text/html')) {
