@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#101820">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="description" content="Music Player: pick songs from your phone, play them offline, with big buttons and everything spoken.">
 <style>
   :root {
     --bg: #101820;
@@ -193,21 +196,46 @@
   @media (forced-colors: active) {
     section, .status, button, select { border-color: CanvasText; }
   }
+  /* Site chrome: same header, navigation and footer as the rest of the site. */
+  .brand { display: block; font-size: 1.3rem; font-weight: 800; color: var(--fg); text-decoration: none; }
+  a.brand:hover { text-decoration: underline; }
+  .site-nav { margin: .7rem 0 0; }
+  .site-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; padding: 0; }
+  .site-nav a { display: inline-block; padding: .4rem .1rem; font-weight: 600; }
+  .site-nav a[aria-current="page"] { text-decoration: none; border-bottom: 4px solid var(--accent); }
+  .back { display: inline-block; margin: 1rem 0 0; font-weight: 700; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
+  .site-footer p { margin: .4rem 0; }
 </style>
 </head>
 <body>
 
 <a class="skip" href="#main">Skip to main content</a>
 
-<header>
-  <h1>Music Player</h1>
-  <p class="tag">Pick songs from your phone, play them, and change anything you like. Works offline.</p>
+<header class="site-header">
+  <a class="brand" href="/">Blind Tech Raj</a>
+  <p class="tag">Technology, made usable by touch and sound.</p>
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/tools/player/" aria-current="page">Music player</a></li>
+      <li><a href="/tools/location/">Share my location</a></li>
+      <li><a href="https://youtube.com/@blindtechraj">YouTube</a></li>
+    </ul>
+  </nav>
 </header>
 
 <p id="status" class="status" role="status" aria-live="polite">Ready. Tap Choose audio files to pick songs.</p>
 <p id="alert" class="alert" role="alert" aria-live="assertive" hidden></p>
 
 <main id="main">
+
+  <a class="back" href="../">Back to My Tools</a>
+
+  <h1>Music Player</h1>
+  <p class="tag">Pick songs from your phone, play them, and change anything you like. Works offline.</p>
+  <p class="tag">First time here? <a href="install-punjabi.html" lang="pa">ਸੰਗੀਤ ਪਲੇਅਰ ਕਿਵੇਂ ਲਗਾਉਣਾ ਹੈ</a> - how to put it on your home screen, in Punjabi.</p>
 
   <section aria-labelledby="files-h">
     <h2 id="files-h">Your songs</h2>
@@ -243,9 +271,9 @@
     </div>
 
     <div class="field">
-      <label for="speed">Speed<span class="sr-only" id="speed-spoken">, 1 times normal speed</span></label>
-      <input id="speed" type="range" min="0.5" max="3" step="0.05" value="1" aria-valuetext="1 times normal speed">
-      <p class="times" id="speed-readout" aria-hidden="true">1 times normal speed</p>
+      <label for="speed">Speed<span class="sr-only" id="speed-spoken">, normal speed</span></label>
+      <input id="speed" type="range" min="0.5" max="3" step="0.05" value="1" aria-valuetext="normal speed">
+      <p class="times" id="speed-readout" aria-hidden="true">normal speed</p>
     </div>
   </section>
 
@@ -258,7 +286,7 @@
       <select id="set-speed">
         <option value="0.5">0.5 times</option>
         <option value="0.75">0.75 times</option>
-        <option value="1" selected>1 times (normal)</option>
+        <option value="1" selected>Normal speed</option>
         <option value="1.25">1.25 times</option>
         <option value="1.5">1.5 times</option>
         <option value="1.75">1.75 times</option>
@@ -374,8 +402,9 @@
 
 </main>
 
-<footer>
+<footer class="site-footer">
   <p><a href="../">Back to My Tools</a> &middot; <a href="/">Blind Tech Raj home</a></p>
+  <p><a href="install-punjabi.html" lang="pa">ਸੰਗੀਤ ਪਲੇਅਰ ਕਿਵੇਂ ਲਗਾਉਣਾ ਹੈ</a> - how to install, in Punjabi.</p>
 </footer>
 
 <audio id="audio" preload="metadata"></audio>
@@ -482,7 +511,7 @@
   function speedText(value) {
     var v = Number(value);
     var label = (Math.round(v * 100) / 100).toString();
-    return label + (v === 1 ? ' time normal speed' : ' times normal speed');
+    return v === 1 ? 'normal speed' : label + ' times normal speed';
   }
 
   /* ---------- settings ---------- */
