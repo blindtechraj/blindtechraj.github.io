@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTR Screen Recorder - Blind Tech Raj</title>
+  <meta name="description" content="BTR Screen Recorder records the phone screen with sound and speaks what it is doing. Download the app.">
+  <meta name="theme-color" content="#101820">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 1.25rem;
+      line-height: 1.7;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    h1 { font-size: 2.25rem; line-height: 1.2; margin: 0 0 .25rem; }
+    h2 { font-size: 1.6rem; margin: 2.75rem 0 .5rem; }
+    p, li { max-width: 38rem; }
+    .tag { font-size: 1.1rem; opacity: .85; margin-top: 0; }
+    .note { font-size: 1.05rem; opacity: .85; margin-top: .25rem; }
+    a { text-underline-offset: .2em; }
+    a:focus-visible, a:hover { outline: 3px solid currentColor; outline-offset: 3px; }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin: .5rem 0; }
+    nav ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+    nav li { margin: .35rem 0; }
+    nav a { display: inline-block; padding: .2rem 0; }
+    .skip {
+      position: absolute; left: -9999px; top: 0;
+      background: Canvas; color: CanvasText;
+      padding: .75rem 1rem; z-index: 10;
+    }
+    .skip:focus { left: 1rem; top: 1rem; outline: 3px solid currentColor; }
+    a.download {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      padding: 1.5rem 1rem;
+      margin: 1.25rem 0 .5rem;
+      border: 3px solid currentColor;
+      border-radius: .75rem;
+      box-sizing: border-box;
+    }
+    footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header>
+    <h1>BTR Screen Recorder</h1>
+    <p class="tag">Records the phone screen with sound. Built for blind users.</p>
+  </header>
+
+  <nav aria-label="Pages">
+    <ul>
+      <li><a href="/">Home page</a></li>
+      <li><a href="/tools/">My Tools</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <h2>What it does</h2>
+    <ul>
+      <li>Records the screen with sound. The sound can come from the microphone, from the phone itself, or from both together.</li>
+      <li>Start, pause and resume from the app, or from a small bar that stays on the screen while you use another app.</li>
+      <li>Counts down before it starts, so there is time to get ready.</li>
+      <li>Speaks what it is doing: recording started, paused, resumed, stopped, saved.</li>
+      <li>Settings for resolution, frame rate, sound quality, the size and the opacity of the floating controls, and the file name.</li>
+      <li>Can save in parts every few minutes, so a long recording is never lost in one file.</li>
+      <li>Mark a chapter while recording. The chapter list can be copied or shared.</li>
+      <li>A list of recordings to play, skip ten seconds, search by name, sort, rename, share and delete.</li>
+      <li>A music bed: choose a song, and it is mixed under your voice when the recording is saved, dropping quieter while you speak.</li>
+      <li>If a recording is interrupted, the app offers to recover it.</li>
+      <li>Shows the free space on the phone before recording, and warns when it is low.</li>
+    </ul>
+    <p>Every control has a name, and every change is spoken. Nothing in the app needs sight.</p>
+
+    <h2>Download</h2>
+    <p>This page always has the newest version of the app.</p>
+    <a class="download" href="https://blindtechraj.github.io/rajkit/BTRScreenRecorder.apk">Download BTR Screen Recorder</a>
+    <p class="note">It is a file, not a store install. Your phone will ask before it installs.</p>
+
+    <h2>How to install</h2>
+    <ol>
+      <li>Tap Download BTR Screen Recorder. The file saves to your phone.</li>
+      <li>Open the downloaded file. If the phone asks whether to allow installs from this app or browser, allow it. That permission is only for installing apps from files.</li>
+      <li>Tap Install.</li>
+      <li>If an older version is already on the phone, it installs over it. Your recordings stay.</li>
+    </ol>
+    <p>To record, open the app and tap Start recording. The phone will ask for permission to record the screen. Allow it, and the recording begins after the countdown.</p>
+
+    <h2>If something goes wrong</h2>
+    <p>Inside the app there is a Report a problem button. It makes a report file that you can send to me, and it helps find the cause quickly.</p>
+  </main>
+
+  <footer>
+    <p><a href="/">Back to the home page</a></p>
+    <p>Blind Tech Raj. Text first, no adverts, no tracking.</p>
+  </footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+  </script>
+</body>
+</html>

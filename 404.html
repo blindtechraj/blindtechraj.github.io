@@ -1,55 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found - Blind Tech Raj</title>
-<meta name="description" content="That page is not here. Links to the home page and to the tools.">
-<meta name="theme-color" content="#101820">
-<meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/assets/site.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found - Blind Tech Raj</title>
+  <meta name="theme-color" content="#101820">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 1.25rem;
+      line-height: 1.7;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    h1 { font-size: 2.25rem; line-height: 1.2; margin: 0 0 .25rem; }
+    h2 { font-size: 1.6rem; margin: 2.75rem 0 .5rem; }
+    p, li { max-width: 38rem; }
+    .tag { font-size: 1.1rem; opacity: .85; margin-top: 0; }
+    a { text-underline-offset: .2em; }
+    a:focus-visible, a:hover { outline: 3px solid currentColor; outline-offset: 3px; }
+    ul { padding-left: 1.25rem; }
+    nav ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+    nav li { margin: .35rem 0; }
+    nav a { display: inline-block; padding: .2rem 0; }
+    .skip {
+      position: absolute; left: -9999px; top: 0;
+      background: Canvas; color: CanvasText;
+      padding: .75rem 1rem; z-index: 10;
+    }
+    .skip:focus { left: 1rem; top: 1rem; outline: 3px solid currentColor; }
+    footer { margin-top: 2.5rem; font-size: 1.05rem; opacity: .85; }
+  </style>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to main content</a>
 
-<a class="skip" href="#main">Skip to main content</a>
+  <header>
+    <h1>Blind Tech Raj</h1>
+    <p class="tag">Apps and tools for blind and low vision phone users.</p>
+  </header>
 
-<header class="site-header">
-  <a class="brand" href="/">Blind Tech Raj</a>
-  <p class="tagline">Technology, made usable by touch and sound.</p>
-
-  <nav class="site-nav" aria-label="Main">
+  <nav aria-label="Pages">
     <ul>
-      <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Tools</a></li>
-      <li><a href="/tools/player/">Music player</a></li>
-      <li><a href="/tools/location/">Share my location</a></li>
+      <li><a href="/">Home page</a></li>
+      <li><a href="/tools/">My Tools</a></li>
+      <li><a href="/screenrecorder/">BTR Screen Recorder</a></li>
       <li><a href="https://youtube.com/@blindtechraj">YouTube</a></li>
     </ul>
   </nav>
-</header>
 
-<main id="main">
+  <main id="main">
+    <h2>Page not found</h2>
+    <p>There is nothing at this address. The link may be old, or the page may have moved.</p>
 
-  <h1>Page not found</h1>
-  <p>There is nothing at this address. The link may be old, or the page may have moved.</p>
-
-  <div class="card">
     <h2>Where to go</h2>
-    <p><a class="go" href="/">Home page</a></p>
-    <p><a class="go" href="/tools/">My Tools</a></p>
-    <p><a class="go" href="/tools/player/">Music player</a></p>
-    <p><a class="go" href="/tools/location/">Share my location</a></p>
-  </div>
+    <ul>
+      <li><a href="/">Home page</a></li>
+      <li><a href="/tools/">My Tools</a></li>
+      <li><a href="/screenrecorder/">BTR Screen Recorder</a></li>
+    </ul>
+  </main>
 
-</main>
-
-<footer class="site-footer">
-  <p>Blind Tech Raj. Text first, no adverts, no tracking.</p>
-  <p><a href="https://youtube.com/@blindtechraj">YouTube: Blind Tech Raj</a></p>
-</footer>
-
+  <footer>
+    <p>Blind Tech Raj. Text first, no adverts, no tracking.</p>
+  </footer>
 </body>
 </html>
